@@ -1,0 +1,22 @@
+name: Distribute signed APK 3.5.2
+on:
+  push:
+    branches: ['release/icons-v3.5.2']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          cd distribution/3.5.2
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh release view --json tagName --jq .tagName)" = v3.5.1
+          gh release create v3.5.2 EnForma-3.5.2.apk update.json SHA256SUMS.txt --target 0aae1547fd7458b48224d1d7a2eba5fe44a5a6d6 --title 'enforma 3.5.2' --notes 'Nuevo icono adaptativo de estilo gótico y variante monocromática. Actualización para el paquete estable es.koalasan.enforma.'
+          gh release view v3.5.2 --json assets --jq '.assets[].digest' | grep -Fx 'sha256:6569be9af7f00fcb5db76cb6306eded08212b81a1b16fafef4ca647ab69f5741'
+        env:
+          GH_TOKEN: ${{ github.token }}
